@@ -552,6 +552,14 @@ let TOTAL_SUBS = 0;
 FUNCTIONS.forEach(f => f.categories.forEach(c => { TOTAL_SUBS += c.subs.length; }));
 
 // ============================================================
+// HTML ESCAPING (prevents XSS from user-entered/imported notes)
+// ============================================================
+const HTML_ESCAPE_MAP = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+function escHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => HTML_ESCAPE_MAP[c]);
+}
+
+// ============================================================
 // VIEW SWITCHING
 // ============================================================
 document.querySelectorAll('.nav-tab').forEach(tab => {
@@ -744,7 +752,7 @@ function buildSubcatRow(sub, fn) {
           <span class="tier-label">Target Tier</span>
           <div class="tier-btns">${tierBtns('target')}</div>
         </div>
-        <textarea class="notes-input" data-sub="${sub.id}" placeholder="Notes / evidence...">${r.notes || ''}</textarea>
+        <textarea class="notes-input" data-sub="${sub.id}" placeholder="Notes / evidence...">${escHtml(r.notes || '')}</textarea>
       </div>
     </div>`;
 }
@@ -1017,7 +1025,7 @@ function renderGaps() {
       <td><span class="gap-badge" style="background:${TIERS[g.current].bg};color:${TIERS[g.current].color}">${TIERS[g.current].short}</span></td>
       <td><span class="gap-badge" style="background:${TIERS[g.target].bg};color:${TIERS[g.target].color}">${TIERS[g.target].short}</span></td>
       <td><span class="gap-badge" style="background:${badgeColor};color:#fff">${g.gap}</span></td>
-      <td style="color:var(--fg2);font-size:12px;">${g.notes}</td>
+      <td style="color:var(--fg2);font-size:12px;">${escHtml(g.notes)}</td>
     </tr>`;
   }).join('');
 
